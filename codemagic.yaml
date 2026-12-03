@@ -1,0 +1,35 @@
+workflows:
+  booth-scan-company-ios:
+    name: Booth Scan Company iOS test build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: '3.50.1'
+      xcode: latest
+      cocoapods: default
+      groups:
+        - booth_scan_company_sync
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.boothscan.boothScan
+    scripts:
+      - name: Check company sync configuration
+        script: |
+          set -eu
+          : "${PUBLIC_SHEETS_SYNC_URL:?Set PUBLIC_SHEETS_SYNC_URL in Codemagic}"
+          : "${PUBLIC_DEFAULT_SHEET_ID:?Set PUBLIC_DEFAULT_SHEET_ID in Codemagic}"
+          : "${PUBLIC_DEFAULT_SHEET_NAME:?Set PUBLIC_DEFAULT_SHEET_NAME in Codemagic}"
+      - name: Install Flutter packages
+        script: flutter pub get
+      - name: Apply iOS signing profiles
+        script: xcode-project use-profiles
+      - name: Build signed IPA for testing
+        script: |
+          flutter build ipa --release \
+            --export-options-plist="$HOME/export_options.plist" \
+            --dart-define="PUBLIC_SHEETS_SYNC_URL=$PUBLIC_SHEETS_SYNC_URL" \
+            --dart-define="PUBLIC_DEFAULT_SHEET_ID=$PUBLIC_DEFAULT_SHEET_ID" \
+            --dart-define="PUBLIC_DEFAULT_SHEET_NAME=$PUBLIC_DEFAULT_SHEET_NAME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log

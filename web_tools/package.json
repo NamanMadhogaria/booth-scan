@@ -1,0 +1,9 @@
+{
+  "name": "booth-scan-web-tools",
+  "private": true,
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@zxing/library": "0.23.0",
+    "tesseract.js": "6.0.1"
+  }
+}
